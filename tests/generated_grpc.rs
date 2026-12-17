@@ -135,6 +135,7 @@ impl Conversations for FakeConversations {
             nlu_project_id: "project-1".to_string(),
             nlu_language_code: "de".to_string(),
             t2s_pipeline_id: "t2s-1".to_string(),
+            ..Default::default()
         }))
     }
 
@@ -166,7 +167,9 @@ impl Conversations for FakeConversations {
                 nlu_project_id: "project-1".to_string(),
                 nlu_language_code: "de".to_string(),
                 t2s_pipeline_id: "t2s-1".to_string(),
+                ..Default::default()
             }],
+            ..Default::default()
         }))
     }
 
@@ -214,6 +217,7 @@ impl Conversations for FakeConversations {
             }),
             nlu_status: None,
             t2s_status: None,
+            ..Default::default()
         }))
     }
 
@@ -268,6 +272,7 @@ impl Conversations for FakeConversations {
         self.record(&request);
         Ok(Response::new(csi::WarmTransferOutcomeNoticeResponse {
             status: csi::WarmTransferOutcomeNoticeStatus::Queued as i32,
+            ..Default::default()
         }))
     }
 
@@ -279,6 +284,7 @@ impl Conversations for FakeConversations {
         Ok(Response::new(csi::SetControlStatusResponse {
             old_control_status: csi::ControlStatus::Ok as i32,
             new_control_status: request.into_inner().control_status,
+            ..Default::default()
         }))
     }
 
@@ -304,6 +310,7 @@ impl Conversations for FakeConversations {
             stale,
             bot_playback_in_flight: false,
             refusal_reason: String::new(),
+            ..Default::default()
         }))
     }
 }
@@ -343,7 +350,7 @@ async fn a_unary_call_round_trips_through_the_generated_client_and_server() {
     let mut client = ConversationsClient::new(connect(addr).await);
 
     let response = client
-        .list_s2s_pipelines(csi::ListS2sPipelinesRequest {})
+        .list_s2s_pipelines(csi::ListS2sPipelinesRequest::default())
         .await
         .expect("ListS2sPipelines must succeed")
         .into_inner();
@@ -436,7 +443,7 @@ async fn a_server_streaming_call_delivers_every_message() {
     let mut client = ConversationsClient::new(connect(addr).await);
 
     let mut responses = client
-        .get_control_stream(csi::ControlStreamRequest {})
+        .get_control_stream(csi::ControlStreamRequest::default())
         .await
         .expect("GetControlStream must succeed")
         .into_inner();
@@ -460,6 +467,7 @@ async fn a_call_media_control_level_round_trips_and_reaches_the_control_stream()
         listening_paused: false,
         generation: 5,
         reason: "operator".to_string(),
+        ..Default::default()
     };
 
     let applied = client
@@ -486,7 +494,7 @@ async fn a_call_media_control_level_round_trips_and_reaches_the_control_stream()
     assert_eq!(stale.applied, Some(level.clone()));
 
     let messages: Vec<csi::ControlStreamResponse> = client
-        .get_control_stream(csi::ControlStreamRequest {})
+        .get_control_stream(csi::ControlStreamRequest::default())
         .await
         .expect("GetControlStream must succeed")
         .into_inner()
@@ -509,6 +517,7 @@ async fn a_server_error_reaches_the_client_as_its_status() {
     let error = client
         .get_s2s_pipeline(csi::S2sPipelineId {
             id: MISSING_PIPELINE.to_string(),
+            ..Default::default()
         })
         .await
         .expect_err("GetS2sPipeline must report the missing pipeline");
@@ -536,6 +545,7 @@ async fn every_declared_service_method_exists_and_is_routable() {
     client
         .get_s2s_pipeline(csi::S2sPipelineId {
             id: "pipeline-1".to_string(),
+            ..Default::default()
         })
         .await
         .expect("GetS2sPipeline");
@@ -546,11 +556,12 @@ async fn every_declared_service_method_exists_and_is_routable() {
     client
         .delete_s2s_pipeline(csi::S2sPipelineId {
             id: "pipeline-1".to_string(),
+            ..Default::default()
         })
         .await
         .expect("DeleteS2sPipeline");
     client
-        .list_s2s_pipelines(csi::ListS2sPipelinesRequest {})
+        .list_s2s_pipelines(csi::ListS2sPipelinesRequest::default())
         .await
         .expect("ListS2sPipelines");
     client
@@ -565,7 +576,7 @@ async fn every_declared_service_method_exists_and_is_routable() {
         .await
         .expect("CheckUpstreamHealth");
     client
-        .get_control_stream(csi::ControlStreamRequest {})
+        .get_control_stream(csi::ControlStreamRequest::default())
         .await
         .expect("GetControlStream");
     let status = client
@@ -643,7 +654,7 @@ async fn the_bearer_interceptor_reaches_the_server() {
     let mut client = ConversationsClient::with_interceptor(connect(addr).await, interceptor);
 
     client
-        .list_s2s_pipelines(csi::ListS2sPipelinesRequest {})
+        .list_s2s_pipelines(csi::ListS2sPipelinesRequest::default())
         .await
         .expect("ListS2sPipelines");
 
@@ -664,7 +675,7 @@ async fn a_client_without_an_interceptor_sends_no_credentials() {
     let mut client = ConversationsClient::new(connect(addr).await);
 
     client
-        .list_s2s_pipelines(csi::ListS2sPipelinesRequest {})
+        .list_s2s_pipelines(csi::ListS2sPipelinesRequest::default())
         .await
         .expect("ListS2sPipelines");
 
@@ -683,6 +694,7 @@ async fn a_call_to_an_unreachable_target_fails_as_a_status() {
     let error = client
         .get_s2s_pipeline(csi::S2sPipelineId {
             id: "pipeline-1".to_string(),
+            ..Default::default()
         })
         .await
         .expect_err("nothing listens on port 1");

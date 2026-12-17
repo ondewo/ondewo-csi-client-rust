@@ -66,10 +66,12 @@ fn sample_parameters() -> csi::ControlMessageServiceParameters {
         condition_start: Some(csi::Condition {
             r#type: csi::ConditionType::Immediate as i32,
             value: "now".to_string(),
+            ..Default::default()
         }),
         condition_end: Some(csi::Condition {
             r#type: csi::ConditionType::Duration as i32,
             value: "30s".to_string(),
+            ..Default::default()
         }),
         config: Some(csi::control_message_service_parameters::Config::T2sConfig(
             t2s::RequestConfig {
@@ -77,6 +79,7 @@ fn sample_parameters() -> csi::ControlMessageServiceParameters {
                 ..Default::default()
             },
         )),
+        ..Default::default()
     }
 }
 
@@ -198,6 +201,7 @@ fn an_explicit_presence_field_distinguishes_unset_from_zero() {
 fn decoding_skips_an_unknown_field() {
     let mut bytes = csi::S2sPipelineId {
         id: "pipeline-1".to_string(),
+        ..Default::default()
     }
     .encode_to_vec();
     // tag 999, wire type 0 (varint), value 1
@@ -264,6 +268,7 @@ fn a_non_zero_enum_value_round_trips() {
         service: csi::ControlMessageServiceName::OndewoT2s as i32,
         method: csi::ControlMessageServiceMethod::PlayText as i32,
         parameters: Some(sample_parameters()),
+        ..Default::default()
     };
 
     let parsed = csi::ControlMessage::decode(message.encode_to_vec().as_slice()).unwrap();
@@ -289,12 +294,14 @@ fn a_nested_and_repeated_message_round_trips() {
                 nlu_project_id: "project-1".to_string(),
                 nlu_language_code: "de".to_string(),
                 t2s_pipeline_id: "t2s-1".to_string(),
+                ..Default::default()
             },
             csi::S2sPipeline {
                 id: "second".to_string(),
                 ..Default::default()
             },
         ],
+        ..Default::default()
     };
 
     let parsed =
@@ -367,6 +374,7 @@ fn messages_of_every_generated_package_are_reachable() {
             details: vec![],
         }),
         t2s_status: None,
+        ..Default::default()
     };
     let parsed =
         csi::CheckUpstreamHealthResponse::decode(health.encode_to_vec().as_slice()).unwrap();
@@ -404,6 +412,7 @@ fn a_media_control_level_round_trips_inside_a_control_stream_message() {
         listening_paused: true,
         generation: u64::MAX,
         reason: "participant".to_string(),
+        ..Default::default()
     };
     let message = csi::ControlStreamResponse {
         control_status: csi::ControlStatus::BargeIn as i32,

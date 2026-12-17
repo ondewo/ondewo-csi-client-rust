@@ -47,7 +47,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
     let mut client = ConversationsClient::with_interceptor(channel, interceptor);
 
     let response = client
-        .list_s2s_pipelines(csi::ListS2sPipelinesRequest {})
+        .list_s2s_pipelines(csi::ListS2sPipelinesRequest::default())
         .await?
         .into_inner();
 
