@@ -484,6 +484,40 @@ pub struct StreamingSynthesizeResponse {
     /// Optional. Sampling rate of the generated audio, in Hertz (Hz).
     #[prost(float, tag="8")]
     pub sample_rate: f32,
+    /// Optional. Unicode code point offset into StreamingSynthesizeRequest.text (the text exactly as received,
+    /// markup included) where the text this response's audio speaks starts. Unset when the server could not
+    /// align it. Code points, not UTF-16 code units: a JavaScript client must convert.
+    #[prost(int32, optional, tag="9")]
+    pub text_start_char: ::core::option::Option<i32>,
+    /// Optional. Exclusive end offset of the spoken text, same unit and same text as text_start_char.
+    /// Set if and only if text_start_char is set.
+    #[prost(int32, optional, tag="10")]
+    pub text_end_char: ::core::option::Option<i32>,
+    /// Optional. Timing of every word spoken in this response's audio, in playback order. Empty when the voice
+    /// reports no durations (cloud voices, a model exported without durations, a cache hit).
+    #[prost(message, repeated, tag="11")]
+    pub word_timings: ::prost::alloc::vec::Vec<WordTiming>,
+}
+/// <p>WordTiming message is used to report when one word is spoken inside a StreamingSynthesizeResponse's
+/// audio.</p>
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct WordTiming {
+    /// The word as spoken (its normalized form).
+    #[prost(string, tag="1")]
+    pub word: ::prost::alloc::string::String,
+    /// Start of the word, in seconds from the start of THIS response's audio.
+    #[prost(float, tag="2")]
+    pub start_time_in_s: f32,
+    /// End of the word, in seconds from the start of THIS response's audio.
+    #[prost(float, tag="3")]
+    pub end_time_in_s: f32,
+    /// Optional. Unicode code point offset into StreamingSynthesizeRequest.text where the word starts. Unset when
+    /// the word could not be mapped 1:1 onto the request text.
+    #[prost(int32, optional, tag="4")]
+    pub text_start_char: ::core::option::Option<i32>,
+    /// Optional. Exclusive end offset of the word, same unit and text. Set if and only if text_start_char is set.
+    #[prost(int32, optional, tag="5")]
+    pub text_end_char: ::core::option::Option<i32>,
 }
 // /////////////
 // NORMALIZE //
